@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#10162f" />
+  <meta name="description" content="Atelier de fractions pour la classe ACCU : numérateur, dénominateur, simplification, addition, multiplication et division." />
+  <title>Quête des fractions — ACCU</title>
+  <style>
+    :root{--ink:#172741;--muted:#64738a;--navy:#0c223e;--accent:#1367ba;--sky:#e5f1ff;--light:#f5f8fc;--line:#dce4ef;--green:#107d61;--red:#c14b48;--amber:#9a6605;--white:#fff;--radius:18px;--shadow:0 12px 44px rgba(19,43,78,.07)}
+    *{box-sizing:border-box}
+    body{margin:0;min-width:320px;background:var(--light);color:var(--ink);font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;line-height:1.55}
+    button,input{font:inherit}
+    button{cursor:pointer}
+    button:focus-visible,input:focus-visible{outline:3px solid #68aaff;outline-offset:3px}
+    .topbar{height:80px;background:var(--navy);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 32px;gap:14px}
+    .brand{display:flex;gap:13px;align-items:center}
+    .logo{width:43px;height:43px;background:#d3ebff;border-radius:12px;display:grid;place-items:center;color:#0c3f79;font-weight:800;font-size:23px;letter-spacing:-.08em}
+    .brand-title{font-size:19px;font-weight:800;letter-spacing:-.035em;line-height:1.2}
+    .brand-sub{font-size:12px;color:#b1c8df;margin-top:3px}
+    .top-actions{display:flex;gap:10px;align-items:center}
+    .stat-pill{font-size:13px;border:1px solid #38516e;color:#e3edf8;border-radius:999px;padding:7px 12px;white-space:nowrap}
+    .stat-pill b{color:#fff}
+    .top-reset{border:1px solid #425873;color:#dcecff;background:transparent;border-radius:9px;padding:8px 11px;font-size:12px;font-weight:650}
+    .shell{max-width:1640px;margin:auto;display:grid;grid-template-columns:270px minmax(0,1fr) 280px;min-height:calc(100vh - 80px)}
+    .sidebar{background:#fff;border-right:1px solid var(--line);padding:30px 16px 32px 22px}
+    .eyebrow{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:800;color:#718096}
+    .sidebar-title{font-size:16px;line-height:1.35;font-weight:780;margin:6px 6px 20px}
+    .topic-list{display:flex;flex-direction:column;gap:6px}
+    .topic-btn{display:flex;align-items:center;text-align:left;gap:13px;padding:13px 10px 13px 12px;border:1px solid transparent;width:100%;border-radius:12px;color:#3b4e65;background:transparent;transition:background .1s, border-color .1s}
+    .topic-btn:hover{background:#f1f7ff}
+    .topic-btn.active{background:#e8f3ff;border-color:#cfe4fb;color:#064c95}
+    .topic-icon{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:9px;background:#edf2f8;color:#526b8b;font-size:15px;font-weight:850;font-family:Georgia,serif}
+    .active .topic-icon{background:#cae5ff;color:#075baf}
+    .topic-copy{flex:1;min-width:0}
+    .topic-name{font-weight:750;font-size:13px;line-height:1.25}
+    .topic-done{font-size:11px;color:#8291a3;margin-top:4px}
+    .topic-check{font-size:16px;color:#0c876e}
+    .side-note{margin-top:32px;border-top:1px solid var(--line);padding:19px 8px 0;font-size:12px;color:var(--muted);line-height:1.7}
+    .workspace{min-width:0;padding:34px 32px 60px}
+    .crumb{color:#7a8a9e;font-weight:650;font-size:12px;margin-bottom:12px}
+    .work-title{font-size:31px;letter-spacing:-.05em;line-height:1.2;margin:0 0 7px;font-weight:850}
+    .work-lead{font-size:14px;color:var(--muted);margin:0 0 25px;max-width:700px}
+    .level-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+    .level-head h2{margin:0;font-size:13px;font-weight:800}
+    .level-head span{font-size:12px;color:var(--muted)}
+    .level-scroll{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin-bottom:22px}
+    .level-btn{border:1px solid var(--line);border-radius:12px;background:white;min-width:0;min-height:83px;padding:11px 8px;display:flex;flex-direction:column;gap:4px;align-items:flex-start;justify-content:space-between;text-align:left}
+    .level-btn:hover{border-color:#99c2ea;background:#f5faff}
+    .level-btn.active{border:2px solid #2079cf;background:#ecf6ff;padding:10px 7px}
+    .level-number{font-size:12px;font-weight:850;color:#627187}
+    .active .level-number{color:#0664bc}
+    .level-name{font-weight:780;font-size:12px;line-height:1.2}
+    .level-mark{font-size:11px;color:#108263;align-self:flex-end}
+    .problem-card{border:1px solid #dfe9f3;background:white;box-shadow:var(--shadow);border-radius:var(--radius);overflow:hidden}
+    .problem-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:21px 26px 0}
+    .question-label{font-size:12px;color:#63748c;font-weight:750}
+    .question-index{font-size:12px;color:#365c80;background:#eff6fc;border:1px solid #e1edf8;border-radius:20px;padding:6px 11px}
+    .progress-track{display:flex;gap:4px;margin:16px 26px 0}
+    .progress-seg{height:5px;border-radius:10px;background:#e8edf5;flex:1;transition:background .15s}
+    .progress-seg.complete{background:#0fa585}
+    .progress-seg.current{background:#5ca7ed}
+    .problem-body{padding:42px 32px 32px;text-align:center}
+    .problem-instruction{font-size:13px;color:#687b90;font-weight:700;margin-bottom:12px}
+    .prompt{font-size:23px;font-weight:760;line-height:1.5;letter-spacing:-.02em;max-width:720px;margin:0 auto 20px}
+    .expression{font-size:30px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px;min-height:76px;margin:12px auto 23px}
+    .math-frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;white-space:nowrap;min-width:27px;font-family:Georgia,"Times New Roman",serif;font-size:.98em;font-variant-numeric:lining-nums}
+    .math-frac .num{border-bottom:2px solid currentColor;padding:0 .23em .14em;min-width:100%;text-align:center}
+    .math-frac .den{padding:.16em .23em 0;min-width:100%;text-align:center}
+    .math-operator{font-size:.77em;font-weight:450;margin:0 1px}
+    .math-paren{font-family:Georgia,serif;font-size:1.1em;color:#324d68}
+    .answer-zone{background:#f7faff;border:1px solid #e2edfb;border-radius:16px;padding:25px 20px 24px;margin:22px auto 0;max-width:440px}
+    .answer-title{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#637a92;margin:0 0 17px}
+    .fraction-entry{display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto;width:126px}
+    .fraction-entry input{display:block;width:118px;height:51px;border:1.5px solid #c8d7e8;border-radius:10px;background:white;font-size:26px;font-family:Georgia,"Times New Roman",serif;color:#153a61;text-align:center;font-weight:650;outline-offset:2px}
+    .fraction-entry input:focus{border-color:#1674cc;box-shadow:0 0 0 3px #dcefff}
+    .fraction-entry input:disabled{background:#f3f6fa;color:#637486}
+    .fraction-line{height:3px;background:#173d66;border-radius:10px;width:126px;margin:8px 0}
+    .fraction-tip{font-size:11px;color:#8291a5;line-height:1.5;margin:13px auto 0}
+    .primary{border:0;background:#136fc5;color:white;box-shadow:0 5px 13px rgba(14,101,190,.18);font-weight:800;border-radius:11px;padding:12px 25px;font-size:14px;min-width:160px}
+    .primary:hover{background:#0b5da9}
+    .primary:disabled{opacity:.52;cursor:not-allowed}
+    .answer-action{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;margin-top:21px}
+    .ghost{border:1px solid #d2e0ef;background:white;color:#365775;font-weight:730;border-radius:11px;padding:11px 16px;font-size:13px}
+    .ghost:hover{background:#f2f7fc}
+    .feedback{border-radius:12px;margin:21px auto 0;max-width:620px;text-align:left;padding:14px 18px;font-size:14px;border:1px solid}
+    .feedback.good{background:#eefaf5;color:#165c49;border-color:#b9e8d5}
+    .feedback.bad{background:#fff5f3;color:#8a352e;border-color:#f5cbc4}
+    .feedback.warn{background:#fffaf0;color:#7e5309;border-color:#efdbad}
+    .feedback strong{display:block;margin-bottom:3px;font-size:14px}
+    .feedback p{margin:0}
+    .hint-panel,.solution-panel{margin:16px auto 0;max-width:620px;text-align:left;border:1px solid #d9e7f5;border-radius:12px;padding:16px 20px;background:#f8fbff;font-size:14px;line-height:1.8}
+    .hint-panel h3,.solution-panel h3{margin:0 0 9px;font-size:14px;color:#244b76}
+    .solution-panel ol{padding-left:22px;margin:6px 0 0}
+    .solution-panel li{padding-left:4px;margin:9px 0}
+    .solution-panel .math-frac,.hint-panel .math-frac{font-size:1.2em}
+    .solution-result{border-top:1px solid #d8e6f4;margin-top:10px;padding-top:12px;font-size:16px;font-weight:800;color:#1c5d91;display:flex;align-items:center;gap:10px}
+    .lesson-aside{border-left:1px solid var(--line);background:#fafcff;padding:34px 20px 28px}
+    .aside-card{background:white;border:1px solid #e1e9f2;border-radius:14px;padding:18px 17px;margin-bottom:15px}
+    .aside-heading{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:800;margin-bottom:12px}
+    .aside-heading .dot{width:8px;height:8px;border-radius:50%;background:#1672c5}
+    .rule-text{font-size:13px;color:#536780;line-height:1.75}
+    .aside-card .aside-small{font-size:12px;color:#76859a;margin-top:11px}
+    .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .stat-label{font-size:11px;color:#8390a3}
+    .stat-value{font-size:24px;font-weight:850;letter-spacing:-.05em;margin-top:1px}
+    .help-button{width:100%;text-align:center;font-size:13px;margin-top:10px}
+    .mini-divider{height:1px;background:#e8edf5;margin:14px 0}
+    .keyboard-note{font-size:12px;color:#778aa0}
+    .completed-panel{display:none;position:relative;text-align:center;margin:20px 0 0;background:#f2faf7;border:1px solid #bfe9d7;border-radius:14px;padding:25px 15px}
+    .completed-panel.visible{display:block}
+    .completed-panel h3{font-size:21px;margin:0 0 6px;color:#0b684e}
+    .completed-panel p{font-size:13px;color:#4b6b60;margin:0 0 16px}
+    .completed-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+    .footer-note{margin:22px 0 0;text-align:center;font-size:12px;color:#91a0b0}
+    .mobile-topics{display:none}
+    @media(max-width:1250px){.shell{grid-template-columns:236px minmax(0,1fr)}.lesson-aside{grid-column:2;border-top:1px solid var(--line);border-left:0;display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:18px 32px}.aside-card{margin:0}.workspace{padding:28px 25px}.sidebar{padding:26px 11px}.level-scroll{gap:5px}.level-btn{padding:9px 6px}.level-btn.active{padding:8px 5px}}
+    @media(max-width:770px){.topbar{height:auto;min-height:68px;padding:12px 16px}.brand-title{font-size:16px}.brand-sub{font-size:10px}.stat-pill{display:none}.top-reset{font-size:11px;padding:7px}.shell{display:block}.sidebar{display:none}.mobile-topics{display:flex;gap:7px;overflow-x:auto;background:white;border-bottom:1px solid var(--line);padding:10px 12px;scrollbar-width:thin}.mobile-topic{white-space:nowrap;border:1px solid var(--line);border-radius:9px;padding:8px 11px;background:white;font-size:12px;font-weight:750;color:#526b83}.mobile-topic.active{color:#0864b8;background:#eaf4ff;border-color:#a8cdf1}.workspace{padding:25px 15px 40px}.work-title{font-size:25px}.level-scroll{display:flex;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}.level-btn{flex:0 0 118px;min-height:77px}.problem-body{padding:31px 16px 25px}.problem-head{padding:20px 16px 0}.progress-track{margin:14px 16px 0}.prompt{font-size:20px}.expression{font-size:25px;gap:6px}.lesson-aside{display:block;padding:18px 15px}.aside-card{margin-bottom:12px}.footer-note{font-size:11px}.answer-zone{padding:20px 12px}.aside-small{display:none}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+    /* ======================== GAME EDITION ======================== */
+    :root{--ink:#17213a;--muted:#6d7292;--navy:#10142d;--light:#0e1530;--line:rgba(185,197,245,.13);--green:#118968;--red:#cf416c;--white:#fff;--radius:26px;--shadow:0 27px 70px rgba(2,5,21,.28);--stage:#9166f6;--stage-light:#e9dcff}
+    body[data-topic="vocab"]{--stage:#9166f6;--stage-light:#eee3ff}
+    body[data-topic="equiv"]{--stage:#30aaf3;--stage-light:#dff4ff}
+    body[data-topic="reduce"]{--stage:#31bea0;--stage-light:#dcfff3}
+    body[data-topic="add"]{--stage:#f36fa6;--stage-light:#ffe3ee}
+    body[data-topic="mul"]{--stage:#ff9b55;--stage-light:#fff0df}
+    body[data-topic="div"]{--stage:#67aaff;--stage-light:#e5f1ff}
+    html{scroll-behavior:smooth}
+    body{color:#eaf0ff;font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#0b1128;line-height:1.45}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 42% 0%,rgba(131,94,246,.13),transparent 40%),radial-gradient(ellipse at 97% 85%,rgba(53,150,240,.12),transparent 30%),radial-gradient(circle,rgba(177,191,255,.09) 1px,transparent 1.5px);background-size:auto,auto,25px 25px}
+    ::selection{background:#ccb7ff;color:#170e33}
+    .topbar{position:relative;z-index:5;height:84px;background:#0e142e;border-bottom:1px solid rgba(154,172,255,.14);box-shadow:0 4px 18px rgba(3,5,25,.14);padding:0 28px}
+    .topbar:before{content:"";height:3px;position:absolute;inset:0 0 auto;background:linear-gradient(90deg,#9f83ff,#80e9c7 45%,#ffcd72 73%,#f780b7)}
+    .brand{gap:12px}.logo{height:48px;width:48px;border-radius:15px;background:linear-gradient(140deg,#ffe68b,#ffae73);color:#32234f;font-size:28px;box-shadow:0 5px 0 #c78355,0 6px 19px rgba(255,176,112,.19);text-shadow:1px 1px 0 #fff2ca}
+    .brand-title{font-size:19px;color:#fff4dc;letter-spacing:.008em;font-weight:900}.brand-sub{font-size:11px;letter-spacing:.16em;color:#9da6c9;font-weight:800}
+    .top-actions{gap:9px}.stat-pill{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:69px;background:#1a2348;border:1px solid #36426f;border-radius:14px;color:#ffe08b;font-size:17px;font-weight:900;padding:8px 13px}.stat-pill b{font-size:17px;color:#fff}
+    .top-reset{min-width:40px;height:40px;border:1px solid #40496e;border-radius:12px;font-size:24px;padding:0 8px;color:#9ca8d7;background:#181f40}.top-reset:hover{background:#2c3457;color:#fff}
+    .shell{max-width:1750px;grid-template-columns:244px minmax(0,1fr) 224px;min-height:calc(100vh - 84px)}
+    .sidebar{background:rgba(15,21,47,.90);border-right:1px solid rgba(169,184,255,.10);padding:33px 15px 25px 17px}
+    .eyebrow{color:#adb8e4;font-size:11px;font-weight:900;letter-spacing:.17em}
+    .sidebar-title{font-size:15px;color:#dfe3ff;font-weight:800;margin:8px 9px 24px}
+    .topic-list{gap:9px}.topic-btn{padding:12px 10px;border-radius:16px;border:1px solid transparent;color:#aab8dc;transition:background .18s, transform .18s, border-color .18s}
+    .topic-btn:hover{background:#222d56;transform:translateX(3px)}
+    .topic-btn.active{background:linear-gradient(105deg,rgba(140,106,246,.27),rgba(83,111,205,.12));border:1px solid var(--stage);color:#fff;box-shadow:inset 4px 0 0 var(--stage),0 0 23px rgba(147,93,255,.10)}
+    .topic-icon{width:39px;height:39px;border-radius:13px;background:#243054;border:1px solid rgba(191,205,252,.11);color:#ccd6ff;font-size:19px;font-family:Georgia,serif}
+    .topic-btn.active .topic-icon{background:var(--stage);color:#141931;border-color:transparent;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+    .topic-name{font-size:13px;line-height:1.2;font-weight:820}.topic-done{font-size:11px;color:#7f8fb5;margin-top:5px;font-weight:700}.active .topic-done{color:#b8c2f0}.topic-check{color:#76e3bd;font-size:18px}
+    .side-note{display:none}
+    .workspace{padding:34px 32px 55px;min-width:0}
+    .crumb,.work-lead{display:none}
+    .stage-overline{display:flex;align-items:center;color:var(--stage);font-size:10px;font-weight:950;letter-spacing:.19em;margin:0 0 5px;text-shadow:0 0 19px var(--stage)}
+    .work-title{font-size:clamp(28px,3vw,39px);line-height:1.08;letter-spacing:-.055em;font-weight:950;margin:0 0 26px;color:#fff;max-width:800px}
+    .level-head{margin-bottom:13px}.level-head h2{color:#b5c3f4;font-size:12px;letter-spacing:.13em;font-weight:900}.level-head span{font-size:11px;color:#7d8ab8;font-weight:800;letter-spacing:.08em}
+    .level-scroll{gap:9px;margin-bottom:26px}
+    .level-btn{border:1px solid #344267;background:#1a2346;border-radius:17px;min-height:89px;padding:13px 10px;color:#a6b0d5;gap:5px;position:relative;transition:transform .16s,background .16s,border-color .16s;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+    .level-btn:hover{background:#27345e;border-color:#6374a7;transform:translateY(-3px)}
+    .level-btn.active{padding:12px 9px;border:2px solid var(--stage);background:linear-gradient(145deg,var(--stage-light),#fff);color:#222344;box-shadow:0 6px 0 rgba(42,33,78,.75),0 10px 24px rgba(102,74,191,.16);transform:translateY(-4px)}
+    .level-btn.active:hover{transform:translateY(-5px)}
+    .level-number{font-size:23px;line-height:1;font-weight:950;letter-spacing:-.08em;color:#6b80b6}.active .level-number{color:#2c2756}
+    .level-name{font-size:11px;line-height:1.15;font-weight:850;max-width:100%;overflow-wrap:break-word}
+    .level-mark{font-size:17px;font-weight:950;line-height:1;color:#72e8bf;position:absolute;top:10px;right:11px}.level-btn.active .level-mark{color:#299974}
+    .problem-card{position:relative;border:2px solid rgba(255,255,255,.7);border-radius:29px;background:linear-gradient(160deg,#fffefd 0%,#fcfaff 55%,#f8f6ff 100%);box-shadow:0 23px 0 rgba(7,13,39,.45),0 24px 70px rgba(0,0,0,.22);color:#1a2141;overflow:hidden}
+    .problem-card:before{content:"";position:absolute;top:0;left:0;right:0;height:7px;background:linear-gradient(90deg,var(--stage),#7debd1,#ffd780,var(--stage));background-size:230% 100%;animation:stripeMove 8s linear infinite}
+    .problem-card:after{content:"✧";pointer-events:none;position:absolute;right:29px;top:110px;font-size:91px;line-height:1;color:rgba(146,118,239,.055);transform:rotate(15deg)}
+    @keyframes stripeMove{to{background-position:230% 0}}
+    .problem-head{padding:26px 30px 0}.question-label{font-size:11px;color:#716b99;letter-spacing:.065em;font-weight:900;text-transform:uppercase}.question-index{font-size:14px;background:#2c2552;border:0;border-radius:12px;color:#ffdb8d;padding:7px 14px;font-weight:950;letter-spacing:.04em}
+    .progress-track{gap:6px;margin:17px 30px 0}.progress-seg{height:9px;border-radius:6px;background:#e8e5f4;border:1px solid #e6e1f1}.progress-seg.complete{background:linear-gradient(0deg,#22bc94,#88f4ce);border-color:#19a382;box-shadow:0 1px 3px rgba(15,140,106,.18)}.progress-seg.current{background:var(--stage);border-color:var(--stage);box-shadow:0 0 0 3px var(--stage-light)}
+    body[data-topic="vocab"] .problem-instruction{display:none}
+    .problem-body{padding:42px 28px 38px;position:relative;z-index:1}.problem-instruction{font-size:11px;color:#968da9;text-transform:uppercase;letter-spacing:.12em;font-weight:900;margin:0 0 8px}
+    .prompt{font-size:clamp(20px,2.1vw,26px);font-weight:850;max-width:760px;margin:0 auto 17px;color:#212344;line-height:1.4;letter-spacing:-.035em;text-wrap:pretty}
+    .expression{font-size:clamp(28px,3.8vw,44px);color:#181d3f;gap:11px;min-height:77px;margin:15px auto 25px;line-height:1.35}
+    .math-frac{font-family:Georgia,"Times New Roman",serif;font-weight:650}.math-frac .num{border-bottom-width:2.6px}.math-operator{color:#6852b8;font-weight:850;font-family:inherit}.math-paren{color:#6251a0}
+    .answer-zone{background:linear-gradient(180deg,#eeeafe 0%,#f3f0ff 100%);border:1.5px solid #dbd3fa;border-radius:24px;max-width:420px;padding:22px 19px 23px;margin-top:20px;box-shadow:inset 0 2px 6px rgba(126,91,211,.04)}
+    .answer-title{font-size:11px;font-weight:950;color:#766aab;letter-spacing:.15em;margin-bottom:16px}
+    .fraction-entry{width:130px}.fraction-entry label,.fraction-tip{display:none!important}
+    .fraction-entry input{height:53px;width:116px;border:2px solid #b8addf;background:#fff;border-radius:13px;box-shadow:0 4px 0 #d9d2f3;color:#171c3a;font-size:30px;font-weight:750;transition:box-shadow .15s,transform .15s}
+    .fraction-entry input:focus{border-color:var(--stage);box-shadow:0 0 0 4px var(--stage-light),0 4px 0 #c5b6e8;outline:none;transform:translateY(-2px)}
+    .fraction-entry input:disabled{background:#f8f7fd;color:#58577a;opacity:.83}
+    .fraction-line{height:4px;width:131px;border-radius:6px;margin:11px 0;background:#262147;box-shadow:0 2px 0 rgba(0,0,0,.09)}
+    .answer-action{gap:10px;margin-top:23px}
+    .primary{border-radius:15px;background:#ffd86b;color:#30254c;border:1px solid #ffc95e;box-shadow:0 5px 0 #cc9e42,0 9px 19px rgba(203,149,50,.17);padding:12px 27px;min-width:154px;font-size:13px;letter-spacing:.035em;font-weight:950;transition:transform .15s,box-shadow .15s,background .15s}
+    .primary:hover{background:#ffe58b;transform:translateY(-2px);box-shadow:0 7px 0 #c89b3e,0 11px 20px rgba(203,149,50,.22)}
+    .primary:active{transform:translateY(3px);box-shadow:0 2px 0 #c89b3e}
+    .primary:disabled{opacity:.52;transform:none;box-shadow:none}
+    .ghost{border:1px solid #bbb0e2;background:#fff;color:#5d4b8c;border-radius:14px;font-size:13px;font-weight:850;padding:12px 16px;box-shadow:0 3px 0 #d7ceec}.ghost:hover{background:#faf6ff;transform:translateY(-1px)}
+    .help-button{width:auto;margin:0;font-size:13px;white-space:nowrap}
+    .feedback{border-radius:16px;text-align:center;padding:15px 17px;margin-top:20px;border-width:2px;box-shadow:0 4px 0 rgba(0,0,0,.04);font-size:13px}.feedback strong{font-size:18px;font-weight:950;margin-bottom:3px}.feedback p:empty{display:none}.feedback.good{background:#e5fff1;border-color:#7be2b5;color:#137b58;animation:happyBounce .32s ease-out}.feedback.bad{background:#fff0f2;border-color:#f5bac7;color:#b6335c}.feedback.warn{background:#fff7d9;border-color:#f0d788;color:#79541d}
+    @keyframes happyBounce{0%{transform:scale(.94)}65%{transform:scale(1.02)}100%{transform:scale(1)}}
+    .hint-panel,.solution-panel{border:1px solid #d5c9f3;background:#faf6ff;border-radius:16px;color:#36315c;box-shadow:0 4px 0 #ebe5fb}.hint-panel h3,.solution-panel h3{color:#704fc2}.solution-result{color:#5d45ac}
+    .lesson-aside{background:rgba(13,20,44,.61);border-left:1px solid rgba(164,183,255,.1);padding:35px 13px 24px}
+    .aside-card{background:#1b2448;border:1px solid #323d69;border-radius:18px;padding:18px 16px;margin-bottom:15px;color:#e5e9ff;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+    .aside-heading{display:flex;align-items:center;justify-content:space-between;color:#e8e7ff;font-size:12px;font-weight:950;letter-spacing:.06em;margin-bottom:0}.aside-heading .dot{display:none}
+    .quick-rule{padding:0}.quick-rule summary{padding:18px 15px;cursor:pointer;list-style:none}.quick-rule summary::-webkit-details-marker{display:none}.quick-rule summary:hover{color:#fff}
+    .quick-rule .chevron{font-size:22px;color:#9eade2;transition:transform .2s}.quick-rule[open] .chevron{transform:rotate(180deg)}.quick-rule .rule-text{border-top:1px solid #34416a;padding:15px;color:#ced7ff;font-size:12px;line-height:1.7}.quick-rule .aside-small{display:none}
+    .score-card{background:linear-gradient(140deg,#242454,#1e3154);border:1px solid #434877}
+    .score-card .aside-heading{margin-bottom:17px;color:#ffdb86}.stats-grid{gap:10px}.stats-grid>div{border:1px solid #444d80;border-radius:13px;background:#141e40;padding:10px 8px;text-align:center}.stat-label{color:#abb7e7;font-size:10px;font-weight:750}.stat-value{color:#fff;font-size:26px;letter-spacing:-.05em}
+    .completed-panel{border:2px solid #7cddab;border-radius:20px;background:linear-gradient(160deg,#e5fff1,#f8fffb);color:#164c3c;box-shadow:0 7px 0 #b1e6cb;margin:23px 0 0;padding:24px 15px 31px;animation:happyBounce .38s ease-out}
+    .completed-panel h3{color:#115a42;font-size:24px;letter-spacing:-.04em}.completed-panel p{color:#397862}.win-stars{color:#efb84c;font-size:40px;margin-bottom:2px;letter-spacing:7px;text-shadow:0 4px 0 #ffedc3;animation:twinkle 1.4s ease-in-out infinite alternate}@keyframes twinkle{to{filter:brightness(1.17);transform:scale(1.04)}}
+    .footer-note{font-size:10px;color:#67759d;letter-spacing:.17em;font-weight:900;margin-top:34px}
+    @media(max-width:1300px){.shell{grid-template-columns:220px minmax(0,1fr)}.lesson-aside{grid-column:2;display:flex;gap:14px;border:0;background:transparent;padding:16px 27px 28px}.aside-card{flex:1;margin:0}.workspace{padding:28px 25px}.sidebar{padding:28px 10px}.level-btn{min-height:89px}}
+    @media(max-width:770px){.topbar{height:73px;padding:12px 14px;min-height:73px}.logo{height:40px;width:40px;font-size:24px;border-radius:12px}.brand-title{font-size:13px;letter-spacing:0}.brand-sub{font-size:9px;letter-spacing:.11em}.top-actions{gap:6px}.stat-pill{display:inline-flex;font-size:13px;min-width:42px;padding:7px 7px;border-radius:10px}.stat-pill b{font-size:13px}.top-reset{height:33px;min-width:33px;font-size:19px;border-radius:10px}.shell{display:block}.sidebar{display:none}.mobile-topics{display:flex;gap:8px;padding:12px 12px;background:#111a39;border-bottom:1px solid #303d63;scrollbar-width:none}.mobile-topics::-webkit-scrollbar{display:none}.mobile-topic{border:1px solid #37426c;background:#20294c;color:#bfc9ea;border-radius:12px;padding:10px 13px;font-size:12px;font-weight:800}.mobile-topic.active{background:var(--stage-light);color:#282149;border-color:var(--stage)}.workspace{padding:26px 13px 42px}.stage-overline{font-size:9px}.work-title{font-size:29px;margin:0 0 22px}.level-scroll{display:flex;gap:9px;overflow-x:auto;padding:5px 1px 12px}.level-btn,.level-btn.active{flex:0 0 110px;min-height:85px;padding:10px 9px}.level-btn.active{transform:translateY(-2px)}.level-btn:hover{transform:none}.level-number{font-size:20px}.level-name{font-size:10px}.problem-card{border-radius:23px}.problem-head{padding:25px 17px 0}.question-label{font-size:10px}.question-index{font-size:12px;padding:6px 10px}.progress-track{margin:14px 17px 0;gap:4px}.progress-seg{height:8px}.problem-body{padding:32px 15px 29px}.prompt{font-size:20px}.expression{font-size:31px;gap:7px}.answer-zone{margin-top:16px;max-width:100%;padding:21px 10px 25px}.answer-action{gap:8px}.primary{padding:12px 20px;min-width:145px}.ghost{padding:12px 13px}.lesson-aside{display:flex;gap:10px;padding:0 13px 25px}.aside-card{padding:12px;margin:0}.quick-rule{padding:0}.quick-rule summary{padding:14px 11px}.score-card{padding:13px 10px}.score-card .aside-heading{margin-bottom:10px}.stats-grid{gap:6px}.stats-grid>div{padding:8px 4px}.stat-value{font-size:21px}.stat-label{font-size:9px}.footer-note{display:none}}
+    @media(max-width:380px){.brand-title{font-size:12px}.topbar{gap:5px}.logo{width:36px;height:36px}.stat-pill{padding:6px;min-width:35px}.top-actions{gap:4px}.answer-action{flex-wrap:wrap}.expression{font-size:27px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="logo" aria-hidden="true">½</div><div><div class="brand-title">QUÊTE DES FRACTIONS</div><div class="brand-sub">ACCU · 36 NIVEAUX</div></div></div>
+    <div class="top-actions"><div class="stat-pill" title="Réussites du premier coup">★ <b id="totalGood">0</b></div><div class="stat-pill" title="Série actuelle">🔥 <b id="topStreak">0</b></div><button class="top-reset" id="resetBtn" type="button" title="Effacer la progression enregistrée" aria-label="Réinitialiser la progression">↺</button></div>
+  </header>
+  <nav class="mobile-topics" id="mobileTopics" aria-label="Choisir un thème"></nav>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Thèmes">
+      <div class="eyebrow" style="padding-left:8px">MISSIONS</div>
+      <div class="sidebar-title">Choisis ta mission</div>
+      <nav class="topic-list" id="topicList"></nav>
+      
+    </aside>
+    <main class="workspace">
+      <div class="crumb" id="crumb">Entraînement / Vocabulaire</div>
+      <div class="stage-overline">✦ &nbsp; MODE ENTRAÎNEMENT</div>
+      <h1 class="work-title" id="workTitle">Le vocabulaire des fractions</h1>
+      <p class="work-lead" id="workLead">Numérateur en haut, dénominateur en bas.</p>
+      <div class="level-head"><h2>✦ NIVEAUX</h2><span id="levelCount">6 niveaux</span></div>
+      <nav id="levelBar" class="level-scroll" aria-label="Niveaux de difficulté"></nav>
+      <section class="problem-card" aria-label="Question">
+        <div class="problem-head"><div class="question-label" id="questionLabel">Niveau 1 · Question 1</div><div class="question-index" id="questionIndex">1 / 10</div></div>
+        <div class="progress-track" id="progressTrack" aria-label="Progression du niveau"></div>
+        <div class="problem-body">
+          <div class="problem-instruction" id="problemInstruction">Écris la fraction demandée.</div>
+          <h2 class="prompt" id="prompt"></h2>
+          <div class="expression" id="expression" aria-label="Expression à calculer"></div>
+          <div class="answer-zone" id="answerZone">
+            <div class="answer-title">TA RÉPONSE</div>
+            <form id="answerForm" autocomplete="off" novalidate>
+              <div class="fraction-entry">
+                <label for="numerator" class="eyebrow" style="font-size:10px;margin-bottom:5px">Numérateur</label>
+                <input id="numerator" name="numerator" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="9" aria-label="Numérateur de ta réponse" placeholder="" />
+                <div class="fraction-line" aria-hidden="true"></div>
+                <input id="denominator" name="denominator" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="9" aria-label="Dénominateur de ta réponse" placeholder="" />
+                <label for="denominator" class="eyebrow" style="font-size:10px;margin-top:6px">Dénominateur</label>
+              </div>
+              <p class="fraction-tip" id="answerTip">Un entier s'écrit avec un dénominateur égal à 1.</p>
+              <div class="answer-action"><button class="primary" id="checkBtn" type="submit">VALIDER <span aria-hidden="true">↗</span></button><button type="button" class="ghost help-button" id="hintButton">💡 Indice</button></div>
+            </form>
+          </div>
+          <div id="feedback" aria-live="polite"></div>
+          <div id="hint" aria-live="polite"></div>
+          <div id="solution" aria-live="polite"></div>
+          <div class="answer-action" id="postActions" style="margin-top:15px"></div>
+          <div class="completed-panel" id="completedPanel"><div class="win-stars" aria-hidden="true">✦ ★ ✦</div><h3>NIVEAU TERMINÉ !</h3><p id="completedText">10 / 10</p><div class="completed-actions"><button class="primary" id="nextLevelBtn" type="button">NIVEAU SUIVANT →</button><button class="ghost" id="replayBtn" type="button">↺ Rejouer</button></div></div>
+        </div>
+      </section>
+      <div class="footer-note">★ &nbsp; JOUE · APPRENDS · RECOMMENCE &nbsp; ★</div>
+    </main>
+    <aside class="lesson-aside" aria-label="Aide et progrès">
+      <details class="aside-card quick-rule"><summary class="aside-heading">⚡ Mémo <span class="chevron" aria-hidden="true">⌄</span></summary><div class="rule-text" id="ruleText"></div><div class="aside-small" id="levelObjective"></div></details>
+      <div class="aside-card score-card"><div class="aside-heading">🏆 SCORE</div><div class="stats-grid"><div><div class="stat-label">✓ Réussies</div><div class="stat-value" id="resolvedCount">0</div></div><div><div class="stat-label">🔥 Série</div><div class="stat-value" id="streakCount">0</div></div></div></div>
+    </aside>
+  </div>
+  <script>
+  'use strict';
+  const LEVEL_GOAL = 10;
+  const TOPICS = [
+    {id:'vocab',icon:'⅔',name:'Vocabulaire',title:'Le vocabulaire des fractions',lead:'Apprendre à écrire une fraction : numérateur en haut, dénominateur en bas.',rule:'Le <b>numérateur</b> est le nombre du haut. Le <b>dénominateur</b> est le nombre du bas. Par exemple : trois demis = <span class="math-inline">3/2</span>.',levels:[['Les deux nombres','Identifier le haut et le bas.'],['Dans le bon ordre','Ne pas inverser les positions.'],['Des mots aux chiffres','Lire « quarts », « tiers », etc.'],['Fractions négatives','Mettre le signe au numérateur.'],['Consignes mélangées','Lire différents énoncés.'],['Défi vocabulaire','Comprendre et utiliser les signes.']]},
+    {id:'equiv',icon:'×÷',name:'Amplifier et simplifier',title:'Amplifier et simplifier',lead:'Changer l’écriture d’une fraction sans changer sa valeur.',rule:'<b>Amplifier :</b> multiplier le haut et le bas par le même nombre. <b>Simplifier :</b> diviser le haut et le bas par le même nombre.',levels:[['Amplifier','Multiplier par un facteur indiqué.'],['Simplifier','Diviser par un facteur indiqué.'],['Mélanger','Reconnaître les deux méthodes.'],['Dénominateur imposé','Trouver une fraction équivalente.'],['Numérateur imposé','Trouver la fraction équivalente.'],['Deux étapes','Amplifier puis simplifier.']]},
+    {id:'reduce',icon:'⇣',name:'Forme irréductible',title:'La forme irréductible',lead:'Réduire chaque fraction à son écriture la plus simple.',rule:'Une fraction est <b>irréductible</b> si on ne peut plus diviser son numérateur et son dénominateur par un même entier supérieur à 1.',levels:[['Très simple','Fractions courantes.'],['Diviseurs variés','Chercher un facteur commun.'],['Avec des signes','Simplifier les nombres négatifs.'],['Plus grands nombres','Trouver le PGCD.'],['Fractions difficiles','Simplifier par étapes.'],['Défi irréductible','Grands nombres et signes.']]},
+    {id:'add',icon:'＋−',name:'Addition et soustraction',title:'Addition et soustraction',lead:'Mettre au même dénominateur, puis calculer.',rule:'Pour additionner ou soustraire des fractions, on les écrit avec un <b>même dénominateur</b>. On calcule ensuite avec les numérateurs, puis on simplifie.',levels:[['Même dénominateur','Deux fractions à additionner.'],['Plus et moins','Deux fractions à ajouter ou soustraire.'],['Dénominateurs liés','Trouver facilement un dénominateur commun.'],['Dénominateurs différents','Additionner, soustraire et simplifier.'],['Trois fractions','Calculer plusieurs termes.'],['Signes et trois termes','Nombres négatifs et plusieurs opérations.']]},
+    {id:'mul',icon:'×',name:'Multiplication',title:'Multiplication de fractions',lead:'Multiplier les numérateurs et les dénominateurs. Simplifier en croix si possible.',rule:'On multiplie les <b>numérateurs entre eux</b> et les <b>dénominateurs entre eux</b>. On peut simplifier avant la multiplication.',levels:[['Deux fractions','Produits de nombres simples.'],['Simplification croisée','Simplifier avant de multiplier.'],['Avec des signes','Appliquer la règle des signes.'],['Trois facteurs','Multiplier trois fractions.'],['Plus de simplifications','Trois facteurs, signes variés.'],['Défi multiplication','Trois facteurs avec grands nombres.']]},
+    {id:'div',icon:'÷',name:'Division',title:'Division de fractions',lead:'Pour diviser, multiplier par l’inverse.',rule:'On <b>garde la première fraction</b>, on <b>remplace ÷ par ×</b> et on <b>inverse la deuxième fraction</b>. On simplifie ensuite.',levels:[['Découvrir l’inverse','Diviser deux fractions simples.'],['Simplifier','Choisir les bonnes simplifications.'],['Avec des signes','Diviser des fractions négatives.'],['Trois fractions','Deux divisions successives.'],['Multiplier et diviser','Trois fractions, deux opérations.'],['Défi division','Trois fractions, grands nombres et signes.']]}
+  ];
+  const R = (n,d=1) => {if(!Number.isSafeInteger(n)||!Number.isSafeInteger(d)||d===0)throw Error('Fraction invalide');if(d<0){n=-n;d=-d;}const g=gcd(n,d);return {n:n/g,d:d/g};};
+  const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1;};
+  const lcm=(a,b)=>Math.abs(a/gcd(a,b)*b);
+  const add=(a,b)=>R(a.n*b.d+b.n*a.d,a.d*b.d);
+  const sub=(a,b)=>R(a.n*b.d-b.n*a.d,a.d*b.d);
+  const mul=(a,b)=>R(a.n*b.n,a.d*b.d);
+  const div=(a,b)=>{if(b.n===0)throw Error('Division par zéro');return R(a.n*b.d,a.d*b.n);};
+  const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+  const pick=a=>a[rand(0,a.length-1)];
+  const prob=p=>Math.random()<p;
+  const sign=(n,p=.35)=>prob(p)?-n:n;
+  const fmtNum=n=>String(n).replace(/-/g,'−');
+  const htmlFrac=(n,d=1)=>`<span class="math-frac"><span class="num">${fmtNum(n)}</span><span class="den">${fmtNum(d)}</span></span>`;
+  const htmlR=r=>htmlFrac(r.n,r.d);
+  const htmlParens=(r,need)=>r.n<0&&need?`<span class="math-paren">(</span>${htmlR(r)}<span class="math-paren">)</span>`:htmlR(r);
+  const expr=(fractions,ops)=>fractions.map((f,i)=>i===0?htmlR(f):`<span class="math-operator">${ops[i-1]==='add'?'+':ops[i-1]==='sub'?'−':ops[i-1]==='mul'?'×':'÷'}</span>${htmlParens(f,true)}`).join('');
+  const getFraction=(lo=1,hi=9,dlo=2,dhi=12,negative=0)=>R(sign(rand(lo,hi),negative),rand(dlo,dhi));
+  const serial=(fractions,ops)=>fractions.slice(1).reduce((a,f,i)=>({add,sub,mul,div}[ops[i]](a,f)),fractions[0]);
+  const normKey=(kind,level)=>`${kind}:${level}`;
+  const STORE_KEY='accu_fractions_progress_v1';
+  function readProgress(){try{const p=JSON.parse(localStorage.getItem(STORE_KEY)||'{}');return {completed:p.completed||{},correct:p.correct||0,streak:p.streak||0,solved:p.solved||0};}catch{return {completed:{},correct:0,streak:0,solved:0};}}
+  const saved=readProgress();
+  let state={topic:'vocab',level:1,qnum:1,q:null,solvedInLevel:0,attempts:0,usedHint:false,answered:false,done:false,feedback:'',progress:saved};
+  const $=id=>document.getElementById(id);
+  function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(state.progress));}catch{}}
+  const vocNums=['zéro','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix'];
+  const vocWords={2:['demi','demis'],3:['tiers','tiers'],4:['quart','quarts'],5:['cinquième','cinquièmes'],6:['sixième','sixièmes'],7:['septième','septièmes'],8:['huitième','huitièmes'],9:['neuvième','neuvièmes'],10:['dixième','dixièmes'],11:['onzième','onzièmes'],12:['douzième','douzièmes']};
+  function qVocab(l){
+    let n=rand(1,9),d=rand(2,12),prompt='';
+    if(l===1)prompt=`Écris la fraction dont le <b>numérateur</b> est <b>${n}</b> et le <b>dénominateur</b> est <b>${d}</b>.`;
+    if(l===2)prompt=prob(.5)?`Écris une fraction avec <b>${n} en haut</b> et <b>${d} en bas</b>.`:`Le dénominateur est <b>${d}</b>. Le numérateur est <b>${n}</b>. Écris la fraction.`;
+    if(l===3){d=rand(2,10);n=rand(1,8);prompt=`Écris en chiffres : <b>${vocNums[n]}</b> <b>${vocWords[d][n===1?0:1]}</b>.`;}
+    if(l===4){n=-rand(1,9);prompt=`Écris une fraction avec un numérateur égal à <b>${fmtNum(n)}</b> et un dénominateur égal à <b>${d}</b>.`;}
+    if(l===5){d=rand(2,10);n=rand(1,9);prompt=prob(.5)?`Écris <b>${vocNums[n]}</b> <b>${vocWords[d][n===1?0:1]}</b> sous forme de fraction.`:`Dans la fraction, le <b>nombre du bas</b> est ${d} et le <b>nombre du haut</b> est ${n}. Écris la fraction.`;}
+    if(l===6){d=rand(2,12);n=-rand(2,9);prompt=prob(.5)?`Le numérateur est <b>l'opposé de ${-n}</b>. Le dénominateur est <b>${d}</b>.`:`Écris la fraction dont le numérateur est <b>${fmtNum(n)}</b> et le dénominateur est <b>${d}</b>.`;}
+    return {prompt,expression:'',instruction:'Écris la fraction demandée.',answer:{n,d},check:'exact',hint:'Le numérateur s’écrit dans la case du haut. Le dénominateur s’écrit dans la case du bas.',steps:[`Numérateur : <b>${fmtNum(n)}</b>. Dénominateur : <b>${d}</b>.`,`On écrit ${htmlFrac(n,d)}.`]};
+  }
+  function qEquiv(l){let n,d,k,target,operation,prompt,hint,steps;
+    if(l===1 || l===2 || l===3){
+      operation=l===1?'amp':l===2?'red':pick(['amp','red']);k=pick(l===1?[2,3,4,5]:[2,3,4,5,6,7]);
+      if(operation==='amp'){n=sign(rand(1,l===3?10:8),l===3?.35:0);d=rand(2,12);target={n:n*k,d:d*k};prompt=`Amplifie cette fraction <b>par ${k}</b>.`;hint=`Multiplie le numérateur et le dénominateur par ${k}.`;steps=[`${htmlFrac(n,d)} = ${htmlFrac(n+' × '+k,d+' × '+k)} = ${htmlFrac(target.n,target.d)}.`];}
+      else{let a=sign(rand(1,9),l===3?.35:0),b=rand(2,12);n=a*k;d=b*k;target={n:a,d:b};prompt=`Simplifie cette fraction <b>par ${k}</b>.`;hint=`Divise le numérateur et le dénominateur par ${k}.`;steps=[`${htmlFrac(n,d)} = ${htmlFrac(n+' ÷ '+k,d+' ÷ '+k)} = ${htmlFrac(target.n,target.d)}.`];}
+    }
+    if(l===4){n=sign(rand(1,8),.2);d=rand(2,10);k=pick([2,3,4,5]);target={n:n*k,d:d*k};prompt=`Écris une fraction équivalente dont le <b>dénominateur est ${target.d}</b>.`;hint=`Par quel nombre faut-il multiplier ${d} pour obtenir ${target.d} ?`;steps=[`On multiplie le dénominateur par ${k}.`,`On multiplie aussi le numérateur par ${k} : ${htmlFrac(n,d)} = ${htmlFrac(target.n,target.d)}.`];}
+    if(l===5){n=sign(rand(1,8),.32);d=rand(2,12);k=pick([2,3,4,5,6]);target={n:n*k,d:d*k};prompt=`Écris une fraction équivalente dont le <b>numérateur est ${fmtNum(target.n)}</b>.`;hint=`Par quel nombre faut-il multiplier ${fmtNum(n)} pour obtenir ${fmtNum(target.n)} ?`;steps=[`On multiplie le numérateur par ${k}.`,`On multiplie aussi le dénominateur par ${k} : ${htmlFrac(n,d)} = ${htmlFrac(target.n,target.d)}.`];}
+    if(l===6){let a=sign(rand(1,9),.33),b=rand(2,11),m=pick([2,3,4,5]),p=pick([2,3,4,5]);n=a*m;d=b*m;target={n:a*p,d:b*p};prompt=`<b>Amplifie par ${p}</b>, puis <b>simplifie par ${m}</b>.`;hint=`Calcule ${p} fois le numérateur et le dénominateur, puis divise chacun par ${m}.`;steps=[`Amplification par ${p} : ${htmlFrac(n,d)} = ${htmlFrac(n*p,d*p)}.`,`Simplification par ${m} : ${htmlFrac(n*p,d*p)} = ${htmlFrac(target.n,target.d)}.`];}
+    return {prompt,expression:htmlFrac(n,d),instruction:'Fractions équivalentes',answer:target,check:'exact',hint,steps};
+  }
+  function qReduce(l){let a,b,g,n,d,neg=0;
+    if(l===1){a=rand(1,6);b=rand(2,8);g=pick([2,2,3,4]);}
+    if(l===2){a=rand(2,12);b=rand(2,15);g=pick([3,4,5,6,8,9]);}
+    if(l===3){a=rand(1,12);b=rand(2,16);g=pick([2,3,4,6,9]);neg=.65;}
+    if(l===4){a=rand(5,35);b=rand(8,40);g=pick([6,8,9,12,15,18]);}
+    if(l===5){a=rand(7,50);b=rand(10,55);g=pick([12,14,15,18,21,24]);neg=.35;}
+    if(l===6){a=rand(15,90);b=rand(20,99);g=pick([18,24,28,30,36,45]);neg=.55;}
+    n=sign(a*g,neg);d=b*g;const answer=R(n,d);const gg=gcd(n,d);
+    // Avoid already-reduced fractions; g ensures gg >= 2.
+    return {prompt:'Simplifie complètement cette fraction.',expression:htmlFrac(n,d),instruction:'Donne la forme irréductible.',answer,check:'irreducible',hint:`Cherche un nombre qui divise à la fois ${Math.abs(n)} et ${d}. Le PGCD est ${gg}.`,steps:[`Le PGCD de ${Math.abs(n)} et ${d} est <b>${gg}</b>.`,`On divise le numérateur et le dénominateur par ${gg} : ${htmlFrac(n,d)} = ${htmlFrac(n+' ÷ '+gg,d+' ÷ '+gg)} = ${htmlR(answer)}.`]};
+  }
+  function qAdd(l){let fractions=[],ops=[],d1,d2;
+    if(l===1){let d=rand(3,12);fractions=[{n:rand(1,d),d},{n:rand(1,d),d}];ops=['add'];}
+    if(l===2){let d=rand(3,14);fractions=[{n:rand(1,12),d},{n:rand(1,12),d}];ops=[pick(['add','sub'])];}
+    if(l===3){d1=rand(2,9);d2=d1*pick([2,3]);fractions=[{n:rand(1,9),d:d1},{n:rand(1,12),d:d2}];ops=[pick(['add','sub'])];}
+    if(l===4){d1=rand(3,12);d2=rand(3,12);while(d2===d1)d2=rand(3,12);fractions=[{n:sign(rand(1,11),.28),d:d1},{n:sign(rand(1,11),.28),d:d2}];ops=[pick(['add','sub'])];}
+    if(l===5){let d=rand(2,7);fractions=[{n:rand(1,9),d},{n:rand(1,11),d:d*2},{n:rand(1,10),d:d*3}];ops=[pick(['add','sub']),pick(['add','sub'])];}
+    if(l===6){fractions=Array.from({length:3},()=>R(sign(rand(1,12),.5),pick([3,4,5,6,8,9,10,12])));ops=[pick(['add','sub']),pick(['add','sub'])];}
+    let answer=serial(fractions,ops),common=fractions.reduce((acc,r)=>lcm(acc,r.d),1),terms=fractions.map(f=>f.n*(common/f.d));let num=terms.reduce((acc,v,i)=>i===0?v:ops[i-1]==='add'?acc+v:acc-v,0);
+    let middle=terms.map((v,i)=>i===0?fmtNum(v):`${ops[i-1]==='add'?'+':'−'} ${v<0?'('+fmtNum(v)+')':fmtNum(v)}`).join(' ');
+    const steps=[`On écrit les fractions avec le même dénominateur : <b>${common}</b>.`,`On calcule les numérateurs : ${htmlFrac(middle,common)} = ${htmlFrac(num,common)}.`,`On simplifie si nécessaire : ${htmlR(answer)}.`];
+    return {prompt:'Calcule et simplifie le résultat.',expression:expr(fractions,ops),instruction:l>=5?'Trois fractions · respect des signes':'Addition ou soustraction',answer,check:'irreducible',hint:`Commence par chercher un dénominateur commun. Ici, ${common} convient.`,steps};
+  }
+  function qMul(l){let f=[];
+    if(l===1)f=[getFraction(1,5,2,9),getFraction(1,5,2,9)];
+    if(l===2||l===3){let k=pick([2,3,4,5,6,7]),a=rand(1,9),b=rand(2,12),c=rand(1,8),d=rand(2,10);f=[{n:a*k,d:b},{n:c,d:d*k}];if(l===3)f=[{n:sign(a*k,.8),d:b},{n:sign(c,.4),d:d*k}];}
+    if(l===4){let k=pick([2,3,4,5,7]);f=[R(rand(2,9)*k,rand(3,12)),R(rand(1,8),rand(2,9)*k),getFraction(1,9,2,10)];}
+    if(l===5){let k=pick([3,4,5,6,7]);f=[R(sign(rand(2,9)*k,.55),rand(2,11)),R(sign(rand(2,10),.3),rand(2,9)*k),getFraction(1,12,2,13,.4)];}
+    if(l===6){let a=rand(2,9),b=rand(2,9),c=rand(2,9),k=pick([6,8,10,12]),m=pick([4,6,9,12]),p=rand(2,9),q=rand(2,9);f=[R(sign(a*k,.45),b*m),R(c*m,k*rand(2,8)),R(sign(p*rand(2,8),.3),c*q)];}
+    const answer=f.reduce(mul);const rawN=f.reduce((a,x)=>a*x.n,1),rawD=f.reduce((a,x)=>a*x.d,1);
+    return {prompt:'Calcule et donne une fraction irréductible.',expression:expr(f,Array(f.length-1).fill('mul')),instruction:f.length===3?'Produit de trois fractions':'Produit de deux fractions',answer,check:'irreducible',hint:'Tu peux simplifier un numérateur avec le dénominateur de n’importe quel facteur avant de multiplier.',steps:[`On multiplie les numérateurs et les dénominateurs. On peut simplifier en croix avant le calcul.`,`Produit : ${htmlFrac(rawN,rawD)}.`,`Fraction irréductible : ${htmlR(answer)}.`]};
+  }
+  function qDiv(l){let f=[],ops=[];
+    if(l===1){f=[getFraction(1,6,2,8),getFraction(1,6,2,8)];ops=['div'];}
+    if(l===2||l===3){let k=pick([2,3,4,5,7]);f=[R(sign(rand(1,8)*k,l===3?.7:0),rand(2,10)),R(sign(rand(1,8)*k,l===3?.35:0),rand(2,12))];ops=['div'];}
+    if(l===4){f=[getFraction(1,9,2,11),getFraction(1,9,2,11),getFraction(1,9,2,11)];ops=['div','div'];}
+    if(l===5){f=[getFraction(1,9,2,12,.33),getFraction(1,10,2,12,.33),getFraction(1,10,2,12,.33)];ops=prob(.5)?['div','mul']:['mul','div'];}
+    if(l===6){let k=pick([4,6,7,8,9]);f=[R(sign(rand(2,12)*k,.5),rand(9,24)),R(sign(rand(2,12)*k,.5),rand(7,20)),R(sign(rand(2,16),.5),rand(9,25))];ops=prob(.5)?['div','div']:['mul','div'];}
+    const answer=serial(f,ops);const transformed=f.map((x,i)=>i===0?x:ops[i-1]==='div'?R(x.d,x.n):x);
+    let hint=ops.includes('div')?'Chaque fois que tu vois ÷, remplace-le par × et inverse le facteur qui suit.':'Convertis les divisions en multiplications.';
+    return {prompt:'Calcule et donne une fraction irréductible.',expression:expr(f,ops),instruction:f.length===3?'Trois fractions · calcul de gauche à droite':'Division de deux fractions',answer,check:'irreducible',hint,steps:[`On remplace chaque division par une multiplication par l’inverse.`,`On obtient : ${expr(transformed,Array(transformed.length-1).fill('mul'))}.`,`On multiplie et on simplifie : ${htmlR(answer)}.`]};
+  }
+  const GEN={vocab:qVocab,equiv:qEquiv,reduce:qReduce,add:qAdd,mul:qMul,div:qDiv};
+  function newQuestion(){
+    // Do not show consecutive identical questions even by chance.
+    let q,signature;
+    for(let i=0;i<8;i++){q=GEN[state.topic](state.level);signature=q.prompt+'|'+q.expression+'|'+q.answer.n+'/'+q.answer.d;if(signature!==state.lastQuestion)break;}
+    state.lastQuestion=signature;state.q=q;state.attempts=0;state.usedHint=false;state.answered=false;state.feedback='';
+    renderQuestion();
+  }
+  function topic(){return TOPICS.find(x=>x.id===state.topic)}
+  function completedForTopic(id){return Array.from({length:6},(_,i)=>!!state.progress.completed[normKey(id,i+1)]).filter(Boolean).length}
+  function renderNavigation(){
+    $('topicList').innerHTML=TOPICS.map(t=>`<button type="button" class="topic-btn ${t.id===state.topic?'active':''}" data-topic="${t.id}" aria-current="${t.id===state.topic?'page':'false'}"><div class="topic-icon">${t.icon}</div><div class="topic-copy"><div class="topic-name">${t.name}</div><div class="topic-done">${completedForTopic(t.id)} / 6 ★</div></div><div class="topic-check">${completedForTopic(t.id)===6?'✓':''}</div></button>`).join('');
+    $('mobileTopics').innerHTML=TOPICS.map(t=>`<button type="button" class="mobile-topic ${t.id===state.topic?'active':''}" data-topic="${t.id}">${t.icon} ${t.name}</button>`).join('');
+    document.querySelectorAll('[data-topic]').forEach(x=>x.addEventListener('click',()=>selectTopic(x.dataset.topic)));
+    $('crumb').textContent='Entraînement / '+topic().name;
+    $('workTitle').textContent=topic().name;document.body.dataset.topic=state.topic;$('workLead').textContent=topic().lead;
+    $('levelBar').innerHTML=topic().levels.map((x,i)=>`<button type="button" class="level-btn ${state.level===i+1?'active':''}" data-level="${i+1}" aria-pressed="${state.level===i+1?'true':'false'}"><span class="level-number">${String(i+1).padStart(2,'0')}</span><span class="level-name">${x[0]}</span><span class="level-mark">${state.progress.completed[normKey(state.topic,i+1)]?'✓':''}</span></button>`).join('');
+    document.querySelectorAll('[data-level]').forEach(x=>x.addEventListener('click',()=>selectLevel(Number(x.dataset.level))));
+    $('ruleText').innerHTML=topic().rule;
+    $('levelObjective').textContent='Objectif : '+topic().levels[state.level-1][1];
+    $('levelCount').textContent='01 — 06';
+  }
+  function renderStats(){let p=state.progress;$('totalGood').textContent=p.correct;$('topStreak').textContent=p.streak;$('resolvedCount').textContent=p.solved;$('streakCount').textContent=p.streak}
+  function renderProgress(){
+    $('questionLabel').textContent=`Niveau ${state.level} · ${topic().levels[state.level-1][0]}`;
+    $('questionIndex').textContent=`${Math.min(state.qnum,LEVEL_GOAL)} / ${LEVEL_GOAL}`;
+    $('progressTrack').innerHTML=Array.from({length:LEVEL_GOAL},(_,i)=>`<div class="progress-seg ${i<state.solvedInLevel?'complete':i===state.solvedInLevel?'current':''}" aria-hidden="true"></div>`).join('');
+  }
+  function renderQuestion(){
+    renderNavigation();renderProgress();renderStats();
+    $('problemInstruction').textContent=state.q.instruction;
+    $('prompt').innerHTML=state.q.prompt;
+    $('expression').innerHTML=state.q.expression;
+    $('expression').style.display=state.q.expression?'flex':'none';
+    $('answerTip').textContent=state.q.check==='exact'?'Écris les deux nombres demandés (pas une autre fraction équivalente).':'Écris la réponse simplifiée au maximum. Pour un entier, utilise un dénominateur égal à 1.';
+    $('numerator').value='';$('denominator').value='';$('numerator').disabled=false;$('denominator').disabled=false;
+    $('checkBtn').textContent='VALIDER ↗';$('checkBtn').disabled=false;
+    $('answerZone').style.display='block';$('feedback').innerHTML='';$('hint').innerHTML='';$('solution').innerHTML='';$('postActions').innerHTML='';
+    $('hintButton').disabled=false;$('hintButton').textContent='💡 Indice';
+    $('completedPanel').classList.remove('visible');
+    $('numerator').focus({preventScroll:true});
+  }
+  function selectTopic(t){if(!GEN[t]||t===state.topic)return;state.topic=t;state.level=1;restartLevel()}
+  function selectLevel(l){if(l<1||l>6||l===state.level)return;state.level=l;restartLevel()}
+  function restartLevel(){state.qnum=1;state.solvedInLevel=0;state.done=false;newQuestion();window.scrollTo({top:0,behavior:'smooth'})}
+  function makeMessage(kind,title,msg){$('feedback').innerHTML=`<div class="feedback ${kind}"><strong>${title}</strong><p>${msg}</p></div>`;}
+  const isIntegerString=s=>/^-?\d+$/.test(s);
+  function checkAnswer(){
+    if(state.done)return;
+    if(state.answered){advance();return;}
+    const num=$('numerator').value.trim().replace(/\u2212/g,'-');const den=$('denominator').value.trim().replace(/\u2212/g,'-');
+    if(!isIntegerString(num)||!isIntegerString(den)){makeMessage('warn','Il manque un nombre.','Écris un nombre entier dans chacune des deux cases.');return;}
+    const n=Number(num),d=Number(den);if(!Number.isSafeInteger(n)||!Number.isSafeInteger(d)){makeMessage('warn','Nombres trop grands.','Écris des nombres entiers plus petits.');return;}
+    if(d===0){makeMessage('warn','Dénominateur interdit.','Le dénominateur ne peut pas être égal à zéro.');return;}
+    if(d<0){makeMessage('warn','Signe à placer au numérateur.','Écris un dénominateur positif et mets le signe − au numérateur.');return;}
+    const q=state.q,target=q.answer;
+    const equivalent=n*target.d===target.n*d;
+    let good=false;
+    if(q.check==='exact')good=(n===target.n&&d===target.d);
+    else good=equivalent&&gcd(n,d)===1;
+    if(good){
+      state.answered=true;state.solvedInLevel++;state.progress.solved++;
+      if(state.attempts===0&&!state.usedHint){state.progress.correct++;state.progress.streak++;}else{state.progress.streak=0;}
+      save();renderStats();renderProgress();
+      $('numerator').disabled=true;$('denominator').disabled=true;
+      makeMessage('good','★ Bravo !','');
+      $('checkBtn').textContent=state.solvedInLevel===LEVEL_GOAL?'VOIR LE SCORE →':'SUIVANT →';
+      $('hintButton').disabled=true;
+      const p=$('postActions');p.innerHTML='<button class="ghost" type="button" id="showSolutionBtn">Voir l’explication</button>';
+      $('showSolutionBtn').addEventListener('click',()=>showSolution());
+      if(state.solvedInLevel===LEVEL_GOAL){finishLevel();}
+      return;
+    }
+    state.attempts++;state.progress.streak=0;save();renderStats();
+    if(q.check==='exact'&&equivalent){makeMessage('warn','Même valeur, mais pas la forme demandée.','Pour cet exercice, respecte exactement les nombres demandés.');}
+    else if(q.check==='irreducible'&&equivalent){makeMessage('warn','Valeur correcte, mais il faut simplifier.','Divise le numérateur et le dénominateur par un facteur commun.');}
+    else makeMessage('bad','Pas encore.','Vérifie les signes, les opérations et la place des deux nombres.');
+    if(state.attempts>=2){$('postActions').innerHTML='<button class="ghost" type="button" id="showSolutionBtn">Voir la correction</button>';$('showSolutionBtn').addEventListener('click',()=>showSolution());}
+    $('numerator').focus();$('numerator').select();
+  }
+  function showHint(){if(!state.q||state.done)return;state.usedHint=true;$('hint').innerHTML=`<div class="hint-panel"><h3>💡 Indice</h3>${state.q.hint}</div>`;$('hintButton').textContent='💡 Indice vu';$('hintButton').disabled=true}
+  function showSolution(){if(!state.q)return;let q=state.q;$('solution').innerHTML=`<div class="solution-panel"><h3>Correction détaillée</h3><ol>${q.steps.map(s=>`<li>${s}</li>`).join('')}</ol><div class="solution-result">Réponse : ${htmlFrac(q.answer.n,q.answer.d)}</div></div>`;
+    if(!state.answered){state.usedHint=true;$('hintButton').disabled=true;}
+  }
+  function advance(){if(state.done)return;if(!state.answered)return;if(state.solvedInLevel===LEVEL_GOAL){finishLevel();return;}state.qnum++;newQuestion();}
+  function finishLevel(){state.done=true;state.progress.completed[normKey(state.topic,state.level)]=true;save();renderNavigation();renderStats();$('answerZone').style.display='none';$('completedPanel').classList.add('visible');$('completedText').textContent=`${LEVEL_GOAL} / ${LEVEL_GOAL}  •  Niveau ${state.level}`;$('hintButton').disabled=true;$('postActions').innerHTML='';}
+  $('answerForm').addEventListener('submit',e=>{e.preventDefault();checkAnswer()});
+  $('hintButton').addEventListener('click',showHint);
+  $('nextLevelBtn').addEventListener('click',()=>{if(state.level<6){state.level++;restartLevel()}else{let idx=TOPICS.findIndex(x=>x.id===state.topic);state.topic=TOPICS[(idx+1)%TOPICS.length].id;state.level=1;restartLevel()}});
+  $('replayBtn').addEventListener('click',restartLevel);
+  $('resetBtn').addEventListener('click',()=>{if(confirm('Effacer toute la progression enregistrée sur cet appareil ?')){state.progress={completed:{},correct:0,streak:0,solved:0};save();restartLevel();}});
+  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&state.answered&&!state.done&&e.target.tagName!=='BUTTON'){e.preventDefault();advance();}});
+  newQuestion();
+  </script>
+</body>
+</html>
